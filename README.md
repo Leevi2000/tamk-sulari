@@ -3,7 +3,14 @@
 ## Info:
 
 Project uses Arduino framework with C++ as the language. ESP32 will be the microcontroller.
-Make sure to install libraries for ESP32 in Arduino IDE. (CHOOSE Fri3d Badge 2024 (ESP32-S3-WROOM-1) as the board!)
+Make sure to install libraries for ESP32 in Arduino IDE. (CHOOSE ESP32S3 Dev Module) as the board!)
+
+Code libraries in use:
+	<DFRobot_DHT20.h>
+	<Adafruit_GFX.h>
+	<Adafruit_SSD1306.h>
+	
+
 
 To use the onboard rgb blinker led, install and include the Adafruit_Neopixel library.
 
