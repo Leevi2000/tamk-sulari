@@ -15,11 +15,16 @@ MQ3 mq3;
 
 void setup() {
   // put your setup code here, to run once:
-
+  keyboard = Keyboard();
 }
 
 void loop() {
   // put your main code here, to run repeatedly:
+  keyboard.Update();
+
+  bool confirmed = false;
+  char c = keyboard.GetCharacter(confirmed);
+  
 
 }
     

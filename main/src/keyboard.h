@@ -6,9 +6,9 @@
 class Keyboard {
 	public:
 		Keyboard();
-
-	private:
-	
+		void Setup();
+		void Update();
+		char GetCharacter(bool &confirmed);
 };
 
-#endif 
+#endif
