@@ -50,10 +50,10 @@ tehty ja siihen on selkeästi panostettu!
 - [x] laitteen käynnistys
 - [ ] näppäimistön toiminta vanhan näppäinpuhelimen tavoin
 - [ ] verkkoyhteyden toimivuus ja wifi tietojen tallennus nvs:ään
-- [ ] datan lähetys  ja tallennus palvelimelle
+- [ ] datan lähetys ja tallennus palvelimelle
 - [ ] webpalvelimen säätö ja hienoksi tekeminen UI jne
 - [ ] mq-3 ja lämpötilasensorin käyttölogiikka
-- [ ] buzzer konffaus ja liittäminen muihin toimintoihin
+- [ ] buzzer konffaus ja musiikit eri toiminnoissa
 - [ ] joku ledi?
 - [ ] OLED-näytön toiminta
 - [ ] maintenance nappi
