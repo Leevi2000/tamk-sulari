@@ -5,7 +5,15 @@
 Project uses Arduino framework with C++ as the language. ESP32 will be the microcontroller.
 Make sure to install libraries for ESP32 in Arduino IDE. (CHOOSE ESP32S3 Dev Module) as the board!)
 
-External needed code libraries in use:
+### How to install ESP32 library: 
+File > Preferences
+Add "https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json"
+to additional boards manager url. Then restart arduino ide.
+Then to install esp32 library, go to Tools > Board > Board Manager
+
+Find esp32by Espressif Systems and install. Now you should have ESP32 S3 Dev Module as a selectable board. Use ACM0 for uploading (tty caused problems of sometimes not flashing)
+
+### External needed code libraries in use:
 ```
 	<DFRobot_DHT20.h>
 	<Adafruit_GFX.h>
