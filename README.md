@@ -27,7 +27,7 @@ main/
 └── README.md
 ```
 
-#VAATIMUKSET:
+## VAATIMUKSET ja to do list:
 - [x] Työssä on käytetty jotain omaa ja innovatiivista ratkaisua
 - [ ] Työssä on käytetty ainakin neljää sisäistä lohkoa, joista
 vähintään kahta on käytetty suoraan rekisteriohjauksen
