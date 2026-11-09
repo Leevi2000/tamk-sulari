@@ -5,7 +5,7 @@
 Project uses Arduino framework with C++ as the language. ESP32 will be the microcontroller.
 Make sure to install libraries for ESP32 in Arduino IDE. (CHOOSE ESP32S3 Dev Module) as the board!)
 
-Code libraries in use:
+External needed code libraries in use:
 ```
 	<DFRobot_DHT20.h>
 	<Adafruit_GFX.h>
