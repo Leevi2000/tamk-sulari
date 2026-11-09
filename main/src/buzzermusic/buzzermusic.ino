@@ -2,6 +2,8 @@
 
 #define BUZZER_PIN 12
 
+
+//notet
 int melody[] = {
   REST, NOTE_D4,
   NOTE_G4, NOTE_AS4, NOTE_A4,
@@ -39,7 +41,7 @@ int melody[] = {
   NOTE_CS4, NOTE_AS4,
   NOTE_G4
 };
-
+ //Miten isot välit
 int durations[] = {
   2, 4,
   4, 8, 4,
@@ -78,6 +80,7 @@ int durations[] = {
   1
 };
 
+
 // Muuntaa sävelet 2000–4000 Hz:n alueelle
 int convertFrequency(int frequency) {
   if (frequency == REST) {
@@ -89,6 +92,14 @@ int convertFrequency(int frequency) {
   }
 
   return frequency;
+}
+
+// nappiaani funktio jota voi kutsua ainakun näppäimistöä painaa.
+//aina kutsuttava convertFrequency funktiota, että hz muuttuu oikeankokoisiksi. 
+void nappiaani() {
+tone(BUZZER_PIN, convertFrequency(NOTE_A4)); // kutsuttu.
+  delay(200);
+  noTone(BUZZER_PIN);
 }
 
 // funktio jolla saa voidaan soittaa ylempi melody.
@@ -113,8 +124,34 @@ void playMelody() {
 void setup() {
   pinMode(BUZZER_PIN, OUTPUT);
 
-  playMelody();
+  playMelody(); // mitä soittaa kun käynnistyy. 
+  nappiaani();
 }
 
 void loop() {
 }
+
+
+
+/*
+
+vaihtaa vain melodyn_nimi kohtiin oman soundin nimi. 
+
+ void playMelody() {
+  int size = sizeof(MELODYN_NIMI) / sizeof(MELODYN_NIMI[0]);
+
+  for (int i = 0; i < size; i++) {
+    int duration = 1000 / OMA_DURATIONS_KOHTA[i];
+    int frequency = convertFrequency(MELODYN_NIMI[i]);
+
+    if (frequency > 0) {
+      tone(BUZZER_PIN, frequency, duration);
+    } else {
+      noTone(BUZZER_PIN);
+    }
+
+    delay(duration * 1.30);
+    noTone(BUZZER_PIN);
+  }
+}
+ */
