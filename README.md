@@ -49,14 +49,14 @@ tehty ja siihen on selkeästi panostettu!
 ### komponenttien konffaus to do list
 - [x] laitteen käynnistys
 - [ ] näppäimistön toiminta vanhan näppäinpuhelimen tavoin
-- [ ] verkkoyhteyden toimivuus ja wifi tietojen tallennus nvs:ään
+- [ ] verkkoyhteyden toimivuus ja wifi tietojen tallennus
 - [ ] datan lähetys ja tallennus palvelimelle
 - [ ] webpalvelimen säätö ja hienoksi tekeminen UI jne
 - [ ] mq-3 ja lämpötilasensorin käyttölogiikka
 - [ ] buzzer konffaus ja musiikit eri toiminnoissa
 - [ ] joku ledi?
 - [ ] OLED-näytön toiminta
-- [ ] maintenance nappi
+- [ ] maintenance mode
 - [ ] virransäästö ja patterit jne
 - [ ] yllä olevien YHDISTÄMINEN
 - [ ] testaus ja toimivuus
