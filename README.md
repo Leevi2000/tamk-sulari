@@ -29,7 +29,7 @@ main/
 
 #VAATIMUKSET:
 - [x] Työssä on käytetty jotain omaa ja innovatiivista ratkaisua
-- [ ]Työssä on käytetty ainakin neljää sisäistä lohkoa, joista
+- [ ] Työssä on käytetty ainakin neljää sisäistä lohkoa, joista
 vähintään kahta on käytetty suoraan rekisteriohjauksen
 kautta
 - [ ] Työssä on käytetty kahta erilaista keskeytyspalvelua
