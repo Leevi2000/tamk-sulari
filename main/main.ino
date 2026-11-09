@@ -24,7 +24,7 @@ void loop() {
 
   bool confirmed = false;
   char c = keyboard.GetCharacter(confirmed);
-  
 
+  Serial.print(c);
 }
     
