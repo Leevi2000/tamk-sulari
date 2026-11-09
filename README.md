@@ -48,14 +48,14 @@ tehty ja siihen on selkeästi panostettu!
 
 ### komponenttien konffaus to do list
 - [x] laitteen käynnistys
-- [ ] näppäimistön toiminta vanhan näppäinpuhelimen tavoin
+- [ ] näppäimistön toiminta vanhan näppäinpuhelimen tavoin (Leevi)
 - [ ] verkkoyhteyden toimivuus ja wifi tietojen tallennus
 - [ ] datan lähetys ja tallennus palvelimelle
 - [ ] webpalvelimen säätö ja hienoksi tekeminen UI jne
-- [ ] mq-3 ja lämpötilasensorin käyttölogiikka
+- [ ] mq-3 ja lämpötilasensorin käyttölogiikka (Leevi)
 - [ ] buzzer konffaus ja musiikit eri toiminnoissa
 - [ ] joku ledi?
-- [ ] OLED-näytön toiminta
+- [ ] OLED-näytön toiminta (Leevi)
 - [ ] maintenance mode
 - [ ] virransäästö ja patterit jne
 - [ ] yllä olevien YHDISTÄMINEN
