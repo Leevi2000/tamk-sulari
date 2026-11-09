@@ -47,7 +47,7 @@ hyväksytä)
 tehty ja siihen on selkeästi panostettu!
 
 ### komponenttien konffaus to do list
-- [ ] laitteen käynnistys
+- [x] laitteen käynnistys
 - [ ] näppäimistön toiminta vanhan näppäinpuhelimen tavoin
 - [ ] verkkoyhteyden toimivuus ja wifi tietojen tallennus nvs:ään
 - [ ] datan lähetys  ja tallennus palvelimelle ja palvelimen toimintavarmuus
