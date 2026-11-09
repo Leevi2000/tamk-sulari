@@ -35,7 +35,7 @@ main/
 └── README.md
 ```
 
-## VAATIMUKSET ja to do list:
+## VAATIMUKSET 5 arvosanaan:
 - [x] Työssä on käytetty jotain omaa ja innovatiivista ratkaisua
 - [ ] Työssä on käytetty ainakin neljää sisäistä lohkoa, joista
 vähintään kahta on käytetty suoraan rekisteriohjauksen
@@ -45,3 +45,19 @@ kautta
 hyväksytä)
 - [x] Työ on kokonaisuudessaan erittäin monipuolisesti ja tarkasti
 tehty ja siihen on selkeästi panostettu!
+
+### komponenttien konffaus to do list
+- [ ] laitteen käynnistys
+- [ ] näppäimistön toiminta vanhan näppäinpuhelimen tavoin
+- [ ] verkkoyhteyden toimivuus ja wifi tietojen tallennus nvs:ään
+- [ ] datan lähetys  ja tallennus palvelimelle ja palvelimen toimintavarmuus
+- [ ] mq-3 ja lämpötilasensorin käyttölogiikka
+- [ ] buzzer konffaus ja liittäminen muihin toimintoihin
+- [ ] joku ledi?
+- [ ] OLED-näytön toiminta
+- [ ] maintenance nappi
+- [ ] virransäästö ja patterit jne
+- [ ] yllä olevien YHDISTÄMINEN
+- [ ] testaus ja toimivuus
+- [ ] dokumentointi
+
