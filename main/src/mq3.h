@@ -16,6 +16,11 @@ class MQ3 {
         // calibration curve. state is set to false (return value -1) if
         // Calibrate() hasn't succeeded yet.
         float StartMeasure(bool &state, float temperatureC);
+
+        // Debug: single raw ADC reading from the sensor pin, with none of
+        // the averaging/outlier filtering used for real measurements -
+        // use this to check the pin is actually seeing a live signal.
+        int GetRawAdc();
 	private:
 
 };

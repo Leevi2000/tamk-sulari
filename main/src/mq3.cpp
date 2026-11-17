@@ -18,11 +18,16 @@ const int kSampleIntervalMs = 50;
 // room air instead.
 const float kCleanAirRatio = 60.0f;
 
-// ppm = kRegressionA * (Rs/Ro)^kRegressionB, fitted to the "Alcohol" curve
-// in Fig.3 of the MQ-3 datasheet. These are the standard coefficients used
-// across MQ-3 projects for that curve.
+// mg/L = kRegressionA * (Rs/Ro)^kRegressionB, fitted to the "Alcohol" curve
+// in Fig.3 of the MQ-3 datasheet - that curve's x-axis is mg/L, not ppm
+// (at ratio=1, i.e. Rs/Ro's defining point, this gives ~0.39, matching the
+// datasheet's own ~0.4mg/L calibration concentration). These are the
+// standard coefficients used across MQ-3 projects for that curve.
 const float kRegressionA = 0.3934f;
 const float kRegressionB = -1.4075f;
+
+// Ethanol: 1ppm = 1.88mg/m3, so 1mg/L (= 1000mg/m3) = ~530.7ppm.
+const float kMgPerLToPpm = 530.7f;
 
 // Rs/Ro vs temperature at 33%RH, digitized from Fig.4 of the MQ-3 datasheet,
 // normalized so the ratio is 1.0 at the sensor's 20C reference temperature.
@@ -116,6 +121,10 @@ bool MQ3::Calibrate(float temperatureC) {
     return calibrated;
 }
 
+int MQ3::GetRawAdc() {
+    return analogRead(kAnalogPin);
+}
+
 float MQ3::StartMeasure(bool &state, float temperatureC) {
     if (!calibrated) {
         state = false;
@@ -124,7 +133,8 @@ float MQ3::StartMeasure(bool &state, float temperatureC) {
 
     float normalizedReading = CollectNormalizedReading(temperatureC);
     float ratio = normalizedReading / ro;
-    float ppm = kRegressionA * pow(ratio, kRegressionB);
+    float mgPerL = kRegressionA * pow(ratio, kRegressionB);
+    float ppm = mgPerL * kMgPerLToPpm;
 
     state = true;
     return ppm;
