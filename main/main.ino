@@ -16,6 +16,8 @@ MQ3 mq3;
 void setup() {
   // put your setup code here, to run once:
   keyboard = Keyboard();
+  temperature.Setup();
+  mq3.Setup();
 }
 
 void loop() {

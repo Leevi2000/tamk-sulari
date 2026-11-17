@@ -6,8 +6,11 @@
 class Temperature {
 	public:
         Temperature();
+        void Setup();
+        float GetTemperatureCelsius();
+        float GetHumidityPercent();
 	private:
-	
+
 };
 
 #endif
