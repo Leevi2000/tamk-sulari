@@ -1,38 +1,131 @@
 #include "mq3.h"
+#include <math.h>
 
-struct data {
-    float datapoints[500];
+namespace {
 
-    RemoveOutliers[]; // 
-};
+const int kAnalogPin = 2; // ESP32-S3 ADC pin wired to the MQ3 analog output
 
-void MQ3::MQ3() {
+const float kAdcMaxValue = 4095.0f; // 12-bit ADC resolution on ESP32-S3
+
+const int kSampleCount = 15;
+const int kSampleIntervalMs = 50;
+
+// Rs/Ro of the sensor sitting in ordinary clean air, where Ro is the
+// resistance the datasheet itself calibrates against (0.4mg/L, ~200ppm of
+// alcohol - not zero alcohol). Reproducing that exact calibration gas by
+// hand isn't practical, so - like most MQ-3 projects - we approximate it
+// with this commonly used clean-air ratio and calibrate Ro from ordinary
+// room air instead.
+const float kCleanAirRatio = 60.0f;
+
+// ppm = kRegressionA * (Rs/Ro)^kRegressionB, fitted to the "Alcohol" curve
+// in Fig.3 of the MQ-3 datasheet. These are the standard coefficients used
+// across MQ-3 projects for that curve.
+const float kRegressionA = 0.3934f;
+const float kRegressionB = -1.4075f;
+
+// Rs/Ro vs temperature at 33%RH, digitized from Fig.4 of the MQ-3 datasheet,
+// normalized so the ratio is 1.0 at the sensor's 20C reference temperature.
+const float kTempTableC[] = {-10, 0, 10, 20, 30, 40, 50};
+const float kTempTableRatio[] = {1.60f, 1.40f, 1.20f, 1.00f, 0.92f, 0.88f, 0.84f};
+const int kTempTableSize = sizeof(kTempTableC) / sizeof(kTempTableC[0]);
+
+float ro = 0.0f;
+bool calibrated = false;
+
+// How much the sensor's resistance drifts at a given temperature relative
+// to the 20C datasheet reference, via linear interpolation over the
+// digitized curve above. Clamped to the table's ends outside its range.
+float TemperatureCorrectionFactor(float temperatureC) {
+    if (temperatureC <= kTempTableC[0]) return kTempTableRatio[0];
+    if (temperatureC >= kTempTableC[kTempTableSize - 1]) return kTempTableRatio[kTempTableSize - 1];
+
+    for (int i = 0; i < kTempTableSize - 1; i++) {
+        if (temperatureC <= kTempTableC[i + 1]) {
+            float span = kTempTableC[i + 1] - kTempTableC[i];
+            float t = (temperatureC - kTempTableC[i]) / span;
+            return kTempTableRatio[i] + t * (kTempTableRatio[i + 1] - kTempTableRatio[i]);
+        }
+    }
+    return 1.0f; // unreachable
+}
+
+// Single raw reading, proportional to the sensor's resistance (Rs). The
+// load resistor's actual value cancels out once this is turned into a
+// Rs/Ro ratio, as long as it stays the same between calibration and
+// measurement - which it does, it's the same physical resistor.
+float ReadRawResistanceRatio() {
+    int adc = analogRead(kAnalogPin);
+    if (adc < 1) adc = 1; // avoid divide-by-zero on a disconnected/shorted pin
+    return (kAdcMaxValue / adc) - 1.0f;
+}
+
+// Drops samples more than one standard deviation from the mean, then
+// averages what's left. Falls back to the plain mean if that removes
+// everything.
+float RemoveOutliers(float* samples, int count) {
+    float sum = 0;
+    for (int i = 0; i < count; i++) sum += samples[i];
+    float mean = sum / count;
+
+    float variance = 0;
+    for (int i = 0; i < count; i++) variance += (samples[i] - mean) * (samples[i] - mean);
+    float stddev = sqrt(variance / count);
+
+    float filteredSum = 0;
+    int filteredCount = 0;
+    for (int i = 0; i < count; i++) {
+        if (fabs(samples[i] - mean) <= stddev) {
+            filteredSum += samples[i];
+            filteredCount++;
+        }
+    }
+
+    return filteredCount > 0 ? (filteredSum / filteredCount) : mean;
+}
+
+// Takes several readings and returns a single outlier-filtered average,
+// normalized to what the sensor would read at the 20C reference temperature.
+float CollectNormalizedReading(float temperatureC) {
+    float samples[kSampleCount];
+    for (int i = 0; i < kSampleCount; i++) {
+        samples[i] = ReadRawResistanceRatio();
+        delay(kSampleIntervalMs);
+    }
+
+    float rawReading = RemoveOutliers(samples, kSampleCount);
+    return rawReading / TemperatureCorrectionFactor(temperatureC);
+}
+
+} // namespace
+
+MQ3::MQ3() {
     // Constructor implementation
 }
 
-void MQ3::GetDatapoint() {
-    // Getsa single reading from the MQ3 sensor.
-
+void MQ3::Setup() {
+    pinMode(kAnalogPin, INPUT);
 }
 
-void MQ3::RemoveOutliers() {
-    // Take in datapoint list 
-    // and return new validated list
+bool MQ3::Calibrate(float temperatureC) {
+    // Sensor should already be warmed up (see datasheet preheat time) and
+    // sitting in ordinary clean air when this is called.
+    float normalizedReading = CollectNormalizedReading(temperatureC);
+    ro = normalizedReading / kCleanAirRatio;
+    calibrated = (ro > 0.0f);
+    return calibrated;
 }
 
+float MQ3::StartMeasure(bool &state, float temperatureC) {
+    if (!calibrated) {
+        state = false;
+        return -1;
+    }
 
-float MQ3::StartMeasure(bool &state) {
-    // Measure logic
-    // Called from outside
+    float normalizedReading = CollectNormalizedReading(temperatureC);
+    float ratio = normalizedReading / ro;
+    float ppm = kRegressionA * pow(ratio, kRegressionB);
 
-
-
-
-
-
-    return -1;
-}
-
-bool MQ3::Calibrate() {
-    return 0;
+    state = true;
+    return ppm;
 }

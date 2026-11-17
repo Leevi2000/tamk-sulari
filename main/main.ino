@@ -34,6 +34,8 @@ void setup() {
   screen = Screen(SDA_PIN, SCL_PIN);
   keyboard = Keyboard();
   keyboard.Setup();
+  temperature.Setup();
+  mq3.Setup();
 }
 
 
