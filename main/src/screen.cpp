@@ -57,7 +57,7 @@ void Screen::Setup() {
     Serial.println("SSD1306 init FAILED");
   } else {
     Serial.println("SSD1306 init OK");
-    display.setTextSize(2);
+    display.setTextSize(1);
     display.setTextColor(SSD1306_WHITE);
     UpdateDisplay();
   }
