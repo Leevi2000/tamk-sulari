@@ -5,7 +5,7 @@ namespace {
 
 // Temperature reading from sensor is about 2 degrees over what is should be.
 // Take that into consideration when returning data.
-const float kTemperatureOffsetC = -2.0f;
+const float kTemperatureOffsetC = -3.7f;
 
 DFRobot_DHT20 dht20;
 
