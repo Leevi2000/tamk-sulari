@@ -1,7 +1,13 @@
 #include "mq3.h"
 #include <math.h>
+#include <Preferences.h>
 
 namespace {
+
+const char* kCalibrationNamespace = "mq3cal";
+const char* kRoKey = "ro";
+
+Preferences prefs;
 
 const int kAnalogPin = 2; // ESP32-S3 ADC pin wired to the MQ3 analog output
 
@@ -9,6 +15,15 @@ const float kAdcMaxValue = 4095.0f; // 12-bit ADC resolution on ESP32-S3
 
 const int kSampleCount = 15;
 const int kSampleIntervalMs = 50;
+
+// Calibration needs a much longer, steadier average than a quick snapshot -
+// the original ~750ms window (kSampleCount * kSampleIntervalMs, still used
+// for on-demand readings below) left far too much margin for error in the
+// one baseline (Ro) every later reading gets scaled against. Tune between
+// ~60000-120000 as needed.
+const unsigned long kCalibrationDurationMs = 90000;
+const unsigned long kCalibrationSampleIntervalMs = 500;
+const int kCalibrationSampleCount = kCalibrationDurationMs / kCalibrationSampleIntervalMs; // 180
 
 // Rs/Ro of the sensor sitting in ordinary clean air, where Ro is the
 // resistance the datasheet itself calibrates against (0.4mg/L, ~200ppm of
@@ -29,6 +44,12 @@ const float kRegressionB = -1.4075f;
 // Ethanol: 1ppm = 1.88mg/m3, so 1mg/L (= 1000mg/m3) = ~530.7ppm.
 const float kMgPerLToPpm = 530.7f;
 
+// Standard blood:breath alcohol partition ratio (approximate - varies
+// person to person; this is the textbook value consumer breathalyzers use).
+// mg/L of breath * (kBloodBreathRatio/1000) gives an approximate BAC in
+// permille (g alcohol per kg blood, roughly g/L).
+const float kBloodBreathRatio = 2100.0f;
+
 // Rs/Ro vs temperature at 33%RH, digitized from Fig.4 of the MQ-3 datasheet,
 // normalized so the ratio is 1.0 at the sensor's 20C reference temperature.
 const float kTempTableC[] = {-10, 0, 10, 20, 30, 40, 50};
@@ -37,6 +58,9 @@ const int kTempTableSize = sizeof(kTempTableC) / sizeof(kTempTableC[0]);
 
 float ro = 0.0f;
 bool calibrated = false;
+
+const unsigned long kWarmupMs = 45000;
+unsigned long warmupStartMillis = 0;
 
 // How much the sensor's resistance drifts at a given temperature relative
 // to the 20C datasheet reference, via linear interpolation over the
@@ -102,6 +126,25 @@ float CollectNormalizedReading(float temperatureC) {
     return rawReading / TemperatureCorrectionFactor(temperatureC);
 }
 
+// Same idea as CollectNormalizedReading(), but averaged over the much
+// longer kCalibrationDurationMs window - used only by Calibrate().
+float CollectCalibrationReading(float temperatureC) {
+    float samples[kCalibrationSampleCount];
+    for (int i = 0; i < kCalibrationSampleCount; i++) {
+        samples[i] = ReadRawResistanceRatio();
+        delay(kCalibrationSampleIntervalMs);
+    }
+
+    float rawReading = RemoveOutliers(samples, kCalibrationSampleCount);
+    return rawReading / TemperatureCorrectionFactor(temperatureC);
+}
+
+// Shared by StartMeasure() and SamplePpm() - ratio is normalizedReading/ro.
+float RatioToPpm(float ratio) {
+    float mgPerL = kRegressionA * pow(ratio, kRegressionB);
+    return mgPerL * kMgPerLToPpm;
+}
+
 } // namespace
 
 MQ3::MQ3() {
@@ -110,19 +153,43 @@ MQ3::MQ3() {
 
 void MQ3::Setup() {
     pinMode(kAnalogPin, INPUT);
+    warmupStartMillis = millis();
+
+    // Pick up a calibration from a previous power cycle, if there is one,
+    // so the sensor doesn't need re-warming/re-calibrating on every boot.
+    prefs.begin(kCalibrationNamespace, true);
+    float storedRo = prefs.getFloat(kRoKey, 0.0f);
+    prefs.end();
+
+    if (storedRo > 0.0f) {
+        ro = storedRo;
+        calibrated = true;
+    }
 }
 
 bool MQ3::Calibrate(float temperatureC) {
     // Sensor should already be warmed up (see datasheet preheat time) and
-    // sitting in ordinary clean air when this is called.
-    float normalizedReading = CollectNormalizedReading(temperatureC);
+    // sitting in ordinary clean air when this is called. Takes ~90s (see
+    // kCalibrationDurationMs) - this blocks the caller for that whole time.
+    float normalizedReading = CollectCalibrationReading(temperatureC);
     ro = normalizedReading / kCleanAirRatio;
     calibrated = (ro > 0.0f);
+
+    if (calibrated) {
+        prefs.begin(kCalibrationNamespace, false);
+        prefs.putFloat(kRoKey, ro);
+        prefs.end();
+    }
+
     return calibrated;
 }
 
 int MQ3::GetRawAdc() {
     return analogRead(kAnalogPin);
+}
+
+bool MQ3::IsCalibrated() {
+    return calibrated;
 }
 
 float MQ3::StartMeasure(bool &state, float temperatureC) {
@@ -132,10 +199,34 @@ float MQ3::StartMeasure(bool &state, float temperatureC) {
     }
 
     float normalizedReading = CollectNormalizedReading(temperatureC);
-    float ratio = normalizedReading / ro;
-    float mgPerL = kRegressionA * pow(ratio, kRegressionB);
-    float ppm = mgPerL * kMgPerLToPpm;
-
     state = true;
-    return ppm;
+    return RatioToPpm(normalizedReading / ro);
+}
+
+float MQ3::SamplePpm(float temperatureC) {
+    if (!calibrated) return -1;
+
+    float normalizedReading = ReadRawResistanceRatio() / TemperatureCorrectionFactor(temperatureC);
+    return RatioToPpm(normalizedReading / ro);
+}
+
+float MQ3::GetRatio(float temperatureC) {
+    if (!calibrated) return -1;
+
+    float normalizedReading = ReadRawResistanceRatio() / TemperatureCorrectionFactor(temperatureC);
+    return normalizedReading / ro;
+}
+
+float MQ3::PpmToPermille(float ppm) {
+    float mgPerLBreath = ppm / kMgPerLToPpm;
+    return mgPerLBreath * (kBloodBreathRatio / 1000.0f);
+}
+
+bool MQ3::IsWarmedUp() {
+    return (millis() - warmupStartMillis) >= kWarmupMs;
+}
+
+unsigned long MQ3::GetWarmupRemainingMs() {
+    unsigned long elapsed = millis() - warmupStartMillis;
+    return (elapsed >= kWarmupMs) ? 0 : (kWarmupMs - elapsed);
 }

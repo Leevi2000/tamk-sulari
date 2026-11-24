@@ -91,28 +91,48 @@ void Keyboard::Update() {
         Serial.println(key);
 
         bool isSameKey = (key == activeKey) && (now - lastPressMillis <= MULTITAP_TIMEOUT_MS);
+        const char* cycle = CycleForKey(key);
 
         if (!isSameKey) {
             CommitWorkingChar(); // flush whatever was being cycled before switching keys
             activeKey = key;
             pressCount = 0;
-        } else {
+
+            if (cycle != nullptr) {
+                workingChar = cycle[pressCount % strlen(cycle)];
+            } else {
+                // '*' / '#': commit immediately, exactly once for this
+                // discrete press. activeKey is deliberately left set to
+                // `key` here (CommitWorkingChar() would normally clear it)
+                // so further scans while the same key stays physically
+                // held are recognised as "still the same press" below -
+                // without that, every scan looked like a brand new press
+                // for as long as the key stayed down, flooding repeated
+                // confirms and making hold-to-confirm unusable.
+                workingChar = key;
+                confirmedChar = key;
+                hasConfirmedChar = true;
+            }
+        } else if (cycle != nullptr) {
             pressCount++;
+            workingChar = cycle[pressCount % strlen(cycle)];
         }
+        // else: '*'/'#' still held from the same press - already
+        // committed above, nothing more to do until it's released.
 
         lastPressMillis = now;
-
-        const char* cycle = CycleForKey(key);
-        if (cycle != nullptr) {
-            workingChar = cycle[pressCount % strlen(cycle)];
-        } else {
-            // '*' / '#': nothing to cycle through, commit immediately.
-            workingChar = key;
+    } else if (activeKey != NO_KEY) {
+        if (CycleForKey(activeKey) == nullptr) {
+            // Non-cycling key ('*'/'#') was just released - re-arm right
+            // away so the next tap counts as a new press, rather than
+            // waiting out the multitap timeout below (which would
+            // otherwise swallow a quick second tap as "still the same
+            // press").
+            activeKey = NO_KEY;
+        } else if (now - lastPressMillis > MULTITAP_TIMEOUT_MS) {
+            // No new press for long enough after the last one: lock in the character.
             CommitWorkingChar();
         }
-    } else if (activeKey != NO_KEY && (now - lastPressMillis > MULTITAP_TIMEOUT_MS)) {
-        // No new press for long enough after the last one: lock in the character.
-        CommitWorkingChar();
     }
 }
 
@@ -123,4 +143,8 @@ char Keyboard::GetCharacter(bool &confirmed) {
         return confirmedChar;
     }
     return workingChar; // in-progress preview, e.g. for showing on a display mid-cycle
+}
+
+bool Keyboard::HasPendingPreview() {
+    return (activeKey != NO_KEY) && (CycleForKey(activeKey) != nullptr);
 }
