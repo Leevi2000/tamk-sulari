@@ -55,10 +55,10 @@ tehty ja siihen on selkeästi panostettu!
 - [ ] webpalvelimen säätö ja hienoksi tekeminen UI jne
 - [x] mq-3 ja lämpötilasensorin käyttölogiikka (Leevi)
 - [ ] buzzer konffaus ja musiikit eri toiminnoissa
-- [ ] joku ledi?
+- [x] joku ledi?
 - [x] OLED-näytön toiminta (Leevi)
-- [ ] maintenance mode
-- [ ] virransäästö ja patterit jne
+- [x] maintenance mode
+- [x] virransäästö ja patterit jne
 - [ ] yllä olevien YHDISTÄMINEN
 - [ ] testaus ja toimivuus
 - [ ] dokumentointi ja esittely
