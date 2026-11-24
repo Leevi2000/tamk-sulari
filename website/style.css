@@ -1,0 +1,149 @@
+:root {
+  --background-color: #2f2e2e;
+
+  --text-color: #bebcbc;
+  --font-family: "Press Start 2P", monospace;
+  --text-transform: uppercase;
+  --font-size: clamp(10px, 1.6vw, 24px);
+}
+
+body {
+  background-color: var(--background-color);
+  color: var(--text-color);
+  font-family: var(--font-family);
+  text-transform: var(--text-transform);
+  font-size: var(--font-size);
+}
+
+.logo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+h1 {
+  color: #ee00ff;
+  font-size: clamp(1.5rem, 5vw, 3rem);
+}
+
+h2 {
+  color: #00ffff;
+  font-size: clamp(1.25rem, 4vw, 3rem);
+}
+
+h1,
+h2 {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.kaikki {
+  margin-top: clamp(1.5rem, 5vw, 10rem);
+  display: flex;
+  flex-direction: row;
+  gap: clamp(2rem, 8vw, 10rem);
+  justify-content: center;
+  align-items: center;
+}
+
+.position,
+.username,
+.scores {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.5rem, 2vw, 1rem);
+}
+
+.eka,
+.player1,
+.score1 {
+  color: #ffd700;
+}
+
+.toka,
+.player2,
+.score2 {
+  color: #c0c0c0;
+}
+
+.kolmas,
+.player3,
+.score3 {
+  color: #965a38;
+}
+
+.name,
+.sija,
+.promille {
+  color: #555555;
+}
+
+/* CRT viivat */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.35) 3px,
+    rgba(0, 0, 0, 0.35) 4px
+  );
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+
+  background: rgba(255, 255, 255, 0.025);
+  animation: crt-flicker 0.12s infinite;
+}
+/*
+@keyframes crt-flicker {
+  0% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.97;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/*
+
+/* CRT TEXT GLOW 
+h1,
+h2,
+.kaikki {
+  text-shadow:
+    0 0 0.5px currentColor,
+    0 0 1px currentColor;
+}
+
+/* KOKO NÄYTÖN KAAREVUUS 
+.crt-screen {
+  transform: perspective(900px) rotateX(12deg) scale(0.9);
+  transform-origin: center center;
+  border-radius: 80px;
+  overflow: hidden;
+  padding: 40px;
+}
+
+ */
+
+/* pulse aniaatio */
+
+/* Uuden Top 10 -tuloksen vihreä pulse */
+
+/* RETRO HIGH SCORE -VÄLKYNTÄ */
