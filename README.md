@@ -37,10 +37,14 @@ main/
 
 ## VAATIMUKSET 5 arvosanaan:
 - [x] Työssä on käytetty jotain omaa ja innovatiivista ratkaisua
-- [ ] Työssä on käytetty ainakin neljää sisäistä lohkoa, joista
+- [x] Työssä on käytetty ainakin neljää sisäistä lohkoa, joista
 vähintään kahta on käytetty suoraan rekisteriohjauksen
 kautta
-- [ ] Työssä on käytetty kahta erilaista keskeytyspalvelua
+  - I2C (Wire: screen + DHT20), ADC (MQ3), WiFi, UART (Serial) - olemassa olevat lohkot
+  - UART0 (directuart.cpp) ja Timer Group / TIMG0 (led.cpp) - lisätyt, rekisteriohjatut lohkot
+- [x] Työssä on käytetty kahta erilaista keskeytyspalvelua
+  - GPIO pin-change interrupt (maintenance.cpp: huoltokytkin)
+  - Timer Group -keskeytys (led.cpp: ledin vilkutus)
 - [ ] Laitteella on jokin tiedonsiirtoyhteys (serial monitoria ei
 hyväksytä)
 - [x] Työ on kokonaisuudessaan erittäin monipuolisesti ja tarkasti

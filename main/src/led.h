@@ -19,8 +19,9 @@ class Led {
 		void Off();
 
 		// Call every loop (or every iteration of a sampling loop) while
-		// blinking - toggles the pixel on/off on a non-blocking timer.
-		// No-op in solid/off mode.
+		// blinking - toggles the pixel on/off whenever the hardware blink
+		// timer (see led.cpp) has fired since the last call. No-op in
+		// solid/off mode.
 		void Update();
 
 	private:
@@ -34,8 +35,6 @@ class Led {
 
 		Mode mode;
 		LedColor color;
-		unsigned long intervalMs;
-		unsigned long lastToggleMillis;
 		bool blinkOn;
 };
 

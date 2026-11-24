@@ -7,6 +7,22 @@ const unsigned long kRepeatWindowMs = 2000; // max gap between presses that stil
 const unsigned long kExitMessageMs = 2000;
 const unsigned long kCalibrationResultMs = 1500;
 
+// =====================================================================
+// KESKEYTYSPALVELU #1: GPIO-keskeytys (pin-change interrupt)
+// =====================================================================
+// The maintenance switch used to be polled with digitalRead() on every
+// single loop() iteration. Instead, attachInterrupt() hooks a real GPIO
+// interrupt on both edges of the pin; the ISR below reads the pin
+// exactly once per edge and caches the result, so Update() just reads
+// the cached flag instead of re-sampling the pin itself every loop.
+int switchPinForIsr = -1;
+volatile bool switchActiveFlag = false;
+
+// --- INTERRUPT SERVICE: GPIO pin-change ISR ---
+void IRAM_ATTR OnMaintenanceSwitchChange() {
+    switchActiveFlag = (digitalRead(switchPinForIsr) == LOW); // switch closed to GND = active
+}
+
 } // namespace
 
 Maintenance::Maintenance()
@@ -25,10 +41,14 @@ void Maintenance::Setup(Screen* screenIn, Keyboard* keyboardIn, MQ3* mq3In, Netw
     switchPin = switchPinIn;
 
     pinMode(switchPin, INPUT_PULLUP); // switch to GND pulls this LOW when maintenance is active
+
+    switchPinForIsr = switchPin;
+    switchActiveFlag = (digitalRead(switchPin) == LOW); // prime the flag before the ISR takes over
+    attachInterrupt(digitalPinToInterrupt(switchPin), OnMaintenanceSwitchChange, CHANGE);
 }
 
 bool Maintenance::Update() {
-    bool active = (digitalRead(switchPin) == LOW);
+    bool active = switchActiveFlag; // set by the GPIO interrupt above, not polled here
 
     if (active && !wasActive) {
         currentTask = Task::kNone;

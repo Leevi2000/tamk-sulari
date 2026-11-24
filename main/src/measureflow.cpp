@@ -1,4 +1,5 @@
 #include "measureflow.h"
+#include "directuart.h"
 
 namespace {
 
@@ -293,6 +294,12 @@ void MeasureFlow::RunMeasurementSequence() {
     Serial.print(analysis.ppm, 2);
     Serial.print(",");
     Serial.println(permille, 3);
+
+    // --- SISÄINEN LOHKO: UART0 - rekisteriohjaus (see directuart.cpp) ---
+    // Same physical UART0 as the Serial.print() calls above, but this
+    // line is written by poking its TX FIFO register directly instead
+    // of going through the Serial driver.
+    DirectUart0WriteString("REGDIRECT: result line sent via raw UART0 FIFO\n");
 
     delay(kResultDisplayMs);
 
