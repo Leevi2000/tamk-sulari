@@ -1,0 +1,237 @@
+:root {
+  --background-color: #2f2e2e;
+
+  --text-color: #bebcbc;
+  --font-family: "Press Start 2P", monospace;
+  --text-transform: uppercase;
+  --font-size: clamp(10px, 1.6vw, 24px);
+  --content-offset: 5svh;
+  --line-bottom: calc(13svh - var(--content-offset));
+  --line-height: 10svh;
+}
+
+body {
+  margin: 0;
+  background-color: var(--background-color);
+  color: var(--text-color);
+  font-family: var(--font-family);
+  text-transform: var(--text-transform);
+  font-size: min(var(--font-size), 2.2svh);
+}
+
+.crt-screen {
+  box-sizing: border-box;
+  height: 100svh;
+  padding: var(--content-offset) 8px
+    calc(var(--line-bottom) + var(--line-height) / 2);
+  display: flex;
+  flex-direction: column;
+}
+
+.map-route {
+  --route-color: var(--text-color);
+  --route-thickness: 3px;
+  --route-dash: 12px;
+  --route-gap: 9px;
+
+  position: fixed;
+  bottom: var(--line-bottom);
+  left: 5%;
+  width: 90%;
+  height: var(--line-height);
+  pointer-events: none;
+  color: #555555;
+}
+
+.map-route svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.map-route path {
+  fill: none;
+  stroke: var(--route-color);
+  stroke-width: var(--route-thickness);
+  stroke-dasharray: var(--route-dash) var(--route-gap);
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.route-labels {
+  position: absolute;
+  top: calc(50% + 14px);
+  left: 1%;
+  right: 1%;
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-color);
+  font-size: clamp(8px, 1.2vw, 14px);
+}
+
+.logo {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(0.25rem, 2vw, 2rem);
+}
+
+.logo-text {
+  min-width: 0;
+  text-align: center;
+}
+
+.logo h2 {
+  margin-bottom: 0;
+}
+
+.logo h1,
+.logo h2 {
+  font-size: min(clamp(0.75rem, 4vw, 3rem), 5svh);
+  white-space: nowrap;
+}
+
+h1 {
+  color: #ee00ff;
+  font-size: clamp(1.5rem, 5vw, 3rem);
+}
+
+h2 {
+  color: #00ffff;
+  font-size: clamp(1.5rem, 5vw, 3rem);
+}
+
+h1,
+h2 {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.kaikki {
+  margin-top: 0;
+  flex: 1;
+  min-height: 0;
+  font-size: min(clamp(11px, 1.8vw, 27px), 2.5svh);
+  display: flex;
+  flex-direction: row;
+  gap: clamp(1rem, 9vw, 11rem);
+  justify-content: center;
+  align-items: center;
+}
+
+.position,
+.username,
+.scores {
+  display: flex;
+  flex-direction: column;
+  gap: min(1.4svh, 1.15rem);
+}
+
+.eka,
+.player1,
+.score1 {
+  color: #ffd700;
+}
+
+.toka,
+.player2,
+.score2 {
+  color: #c0c0c0;
+}
+
+.kolmas,
+.player3,
+.score3 {
+  color: #965a38;
+}
+
+.name,
+.sija,
+.promille {
+  color: #555555;
+}
+
+/* CRT viivat */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.35) 3px,
+    rgba(0, 0, 0, 0.35) 4px
+  );
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+
+  background: rgba(255, 255, 255, 0.025);
+  animation: crt-flicker 0.12s infinite;
+}
+
+.kuva1,
+.kuva2 {
+  flex: 0 0 auto;
+}
+.logo img {
+  display: block;
+  width: min(clamp(32px, 12vw, 200px), 18svh);
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.kuva1 {
+  transform: rotate(20deg);
+}
+
+.kuva2 {
+  transform: rotate(-20deg);
+}
+
+/*
+@keyframes crt-flicker {
+  0% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.97;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/*
+
+/* CRT TEXT GLOW 
+h1,
+h2,
+.kaikki {
+  text-shadow:
+    0 0 0.5px currentColor,
+    0 0 1px currentColor;
+}
+
+/* KOKO NÄYTÖN KAAREVUUS 
+.crt-screen {
+  transform: perspective(900px) rotateX(12deg) scale(0.9);
+  transform-origin: center center;
+  border-radius: 80px;
+  overflow: hidden;
+  padding: 40px;
+}
+
+ */
