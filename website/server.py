@@ -3,9 +3,12 @@
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlsplit
+import hmac
 import json
 import math
 import sqlite3
+
+API_KEY = Path("/home/sulari/.retroidea-key").read_text().strip()
 
 BASE = Path(__file__).resolve().parent
 DB = BASE / "leaderboard.db"
@@ -24,6 +27,17 @@ def init_db():
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL,
                 score REAL NOT NULL CHECK(score >= 0),
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        # Sensor readings (separate table, not affected by keep_top_10)
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS readings (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                device TEXT NOT NULL,
+                temp REAL NOT NULL,
+                rssi INTEGER,
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
         """)
@@ -78,13 +92,45 @@ class Handler(SimpleHTTPRequestHandler):
                 """).fetchall()
             return self.send_json([dict(row) for row in rows])
 
-        # Älä anna ladata tietokantaa tai palvelimen lähdekoodia selaimesta.
-        if path.endswith((".db", ".db-journal", ".db-wal", ".db-shm", ".py")):
+        # Don't serve hidden files/folders (.git, .gitignore), the database, code, logs or backups.
+        if any(part.startswith(".") for part in path.split("/")) or \
+           path.endswith((".db", ".db-journal", ".db-wal", ".db-shm", ".py", ".bak", ".log")):
             return self.send_error(404)
         return super().do_GET()
 
+        key = self.headers.get("X-API-Key", "")
+        if not hmac.compare_digest(key.encode(), API_KEY.encode()):
+            return self.send_json({"error": "Unauthorized"}, 401)
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 1 <= length <= 2048:
+                return self.send_json({"error": "Invalid request size"}, 400)
+            data = json.loads(self.rfile.read(length))
+            device = data.get("device")
+            temp = data.get("temp")
+            rssi = data.get("rssi")
+            if not isinstance(device, str) or not 1 <= len(device) <= 30:
+                return self.send_json({"error": "Bad device"}, 400)
+            if type(temp) not in (int, float) or not math.isfinite(temp):
+                return self.send_json({"error": "Bad temp"}, 400)
+            if rssi is not None and type(rssi) is not int:
+                return self.send_json({"error": "Bad rssi"}, 400)
+            with connect() as db:
+                db.execute(
+                    "INSERT INTO readings (device, temp, rssi) VALUES (?, ?, ?)",
+                    (device, temp, rssi),
+                )
+            return self.send_json({"ok": True}, 201)
+        except (ValueError, TypeError, json.JSONDecodeError, AttributeError):
+            return self.send_json({"error": "Invalid request"}, 400)
+        except sqlite3.Error:
+            return self.send_json({"error": "Database error"}, 500)
+
     def do_POST(self):
-        if urlsplit(self.path).path != "/api/scores":
+        path = urlsplit(self.path).path
+        if path == "/api/data":
+            return self.post_data()
+        if path != "/api/scores":
             return self.send_json({"error": "Not found"}, 404)
 
         try:
