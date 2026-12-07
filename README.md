@@ -53,17 +53,17 @@ tehty ja siihen on selkeästi panostettu!
 ### komponenttien konffaus to do list
 - [x] laitteen käynnistys
 - [x] näppäimistön toiminta vanhan näppäinpuhelimen tavoin (Leevi)
-- [ ] leaderboardin näyttäminen lokaalisti
-- [ ] verkkoyhteyden toimivuus ja wifi tietojen tallennus
-- [ ] datan lähetys ja tallennus palvelimelle
-- [ ] webpalvelimen säätö ja hienoksi tekeminen UI jne
+- [x] leaderboardin näyttäminen lokaalisti
+- [x] verkkoyhteyden toimivuus ja wifi tietojen tallennus
+- [x] datan lähetys ja tallennus palvelimelle
+- [x] webpalvelimen säätö ja hienoksi tekeminen UI jne
 - [x] mq-3 ja lämpötilasensorin käyttölogiikka (Leevi)
-- [ ] buzzer konffaus ja musiikit eri toiminnoissa
+- [x] buzzer konffaus ja musiikit eri toiminnoissa
 - [x] joku ledi?
 - [x] OLED-näytön toiminta (Leevi)
 - [x] maintenance mode
 - [x] virransäästö ja patterit jne
-- [ ] yllä olevien YHDISTÄMINEN
-- [ ] testaus ja toimivuus
+- [x] yllä olevien YHDISTÄMINEN
+- [x] testaus ja toimivuus
 - [ ] dokumentointi ja esittely
 
