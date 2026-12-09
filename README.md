@@ -65,5 +65,5 @@ tehty ja siihen on selkeästi panostettu!
 - [x] virransäästö ja patterit jne
 - [x] yllä olevien YHDISTÄMINEN
 - [x] testaus ja toimivuus
-- [ ] dokumentointi ja esittely
+- [x] dokumentointi ja esittely
 
