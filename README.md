@@ -45,7 +45,7 @@ kautta
 - [x] Työssä on käytetty kahta erilaista keskeytyspalvelua
   - GPIO pin-change interrupt (maintenance.cpp: huoltokytkin)
   - Timer Group -keskeytys (led.cpp: ledin vilkutus)
-- [ ] Laitteella on jokin tiedonsiirtoyhteys (serial monitoria ei
+- [x] Laitteella on jokin tiedonsiirtoyhteys (serial monitoria ei
 hyväksytä)
 - [x] Työ on kokonaisuudessaan erittäin monipuolisesti ja tarkasti
 tehty ja siihen on selkeästi panostettu!
